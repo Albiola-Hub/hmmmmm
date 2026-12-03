@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,11 +12,9 @@
 :root {
     color-scheme: dark;
     --bg: #08080b;
-    --panel: #100d14;
     --text: #f2edf3;
     --muted: #958b9b;
     --red: #d51d4b;
-    --purple: #7745a5;
     --error: #ff8299;
     --success: #b9e9cb;
 }
@@ -241,7 +240,7 @@ input:focus {
     box-shadow: 0 0 0 4px rgba(213,29,75,.12);
 }
 
-/* BUTTON */
+/* CONTINUE BUTTON */
 
 button {
     position: relative;
@@ -253,18 +252,14 @@ button {
     gap: 14px;
     margin-top: 17px;
     overflow: hidden;
-
     border: 1px solid rgba(220,43,91,.55);
     border-radius: 17px;
-
     background: linear-gradient(110deg,#17141b,#09090c 55%,#21101a);
-
     color: #f7f0f5;
     font: inherit;
     font-size: 1.02rem;
     font-weight: 800;
     cursor: pointer;
-
     box-shadow: 0 9px 25px rgba(0,0,0,.25);
     transition: .2s;
 }
@@ -359,6 +354,37 @@ button.loading .arrow {
     color: var(--success);
 }
 
+/* RESUME */
+
+.resume-button {
+    display: flex;
+    width: 100%;
+    min-height: 62px;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+    border: 1px solid rgba(75,210,145,.65);
+    border-radius: 16px;
+    background: linear-gradient(110deg,rgba(20,105,72,.3),rgba(10,30,24,.9));
+    color: #b9f5d4;
+    font-size: 1rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.resume-button:hover {
+    border-color: #75e6ad;
+    box-shadow: 0 0 25px rgba(60,200,130,.2);
+    transform: translateY(-2px);
+}
+
+.resume-button svg {
+    width: 20px;
+    height: 20px;
+}
+
 [hidden] {
     display: none !important;
 }
@@ -447,7 +473,6 @@ footer {
                 <path d="m9 15 6-6"/>
             </svg>
         </span>
-
         <span>MIDNIGHT TOOLS</span>
     </div>
 
@@ -460,8 +485,8 @@ footer {
     </h1>
 
     <p class="subtitle">
-        Enter your link to continue. We'll send it to the bot
-        and show its response right here.
+        Enter your link to continue. We'll send it to
+        the Bot and show its response right here.
     </p>
 
     <section class="card">
@@ -486,7 +511,6 @@ footer {
                     <path d="m9 15 6-6"/>
                 </svg>
 
-                <!-- TEXT INPUT: NO URL TYPE VALIDATION -->
                 <input
                     id="linkInput"
                     name="url"
@@ -522,6 +546,7 @@ footer {
         </form>
 
         <p class="hint" id="linkHint">
+
             <svg viewBox="0 0 24 24"
                  fill="none"
                  stroke="currentColor"
@@ -534,6 +559,7 @@ footer {
 
             Your complete link will be sent exactly as entered.
             No URL format checking or automatic modification.
+
         </p>
 
         <div
@@ -543,6 +569,28 @@ footer {
             aria-live="polite"
             hidden>
         </div>
+
+        <a
+            id="resumeButton"
+            class="resume-button"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            hidden>
+
+            <span>RESUME</span>
+
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M7 17 17 7"/>
+                <path d="M7 7h10v10"/>
+            </svg>
+
+        </a>
 
     </section>
 
@@ -556,31 +604,89 @@ footer {
 <script>
 (() => {
 
-    const form = document.getElementById('linkForm');
-    const input = document.getElementById('linkInput');
-    const button = document.getElementById('submitButton');
-    const buttonText = document.getElementById('buttonText');
-    const statusBox = document.getElementById('status');
+    const form = document.getElementById("linkForm");
+    const input = document.getElementById("linkInput");
+    const button = document.getElementById("submitButton");
+    const buttonText = document.getElementById("buttonText");
+    const statusBox = document.getElementById("status");
+    const resumeButton = document.getElementById("resumeButton");
+
+    let isRunning = false;
 
     const sleep = ms =>
         new Promise(resolve => setTimeout(resolve, ms));
 
-    let isRunning = false;
 
-    function setStatus(message, type = '') {
+    // =================================
+    // STATUS
+    // =================================
+
+    function setStatus(message, type = "") {
+
         statusBox.textContent = String(message);
-        statusBox.className = ('status ' + type).trim();
+        statusBox.className = ("status " + type).trim();
         statusBox.hidden = false;
     }
 
+
+    // =================================
+    // RESUME
+    // =================================
+
+    function hideResume() {
+
+        resumeButton.hidden = true;
+        resumeButton.removeAttribute("href");
+    }
+
+
+    function showResume(url) {
+
+        try {
+
+            const parsed = new URL(url);
+
+            if (
+                parsed.protocol !== "https:" &&
+                parsed.protocol !== "http:"
+            ) {
+                hideResume();
+                return;
+            }
+
+            resumeButton.href = parsed.href;
+            resumeButton.hidden = false;
+
+        } catch {
+
+            hideResume();
+
+        }
+    }
+
+
+    // =================================
+    // LOADING
+    // =================================
+
     function setLoading(loading) {
+
         button.disabled = loading;
-        button.classList.toggle('loading', loading);
+
+        button.classList.toggle(
+            "loading",
+            loading
+        );
 
         buttonText.textContent = loading
-            ? 'Processing...'
-            : 'Continue';
+            ? "Processing..."
+            : "Continue";
     }
+
+
+    // =================================
+    // API RESPONSE
+    // =================================
 
     async function readJSON(response) {
 
@@ -589,226 +695,235 @@ footer {
         let data;
 
         try {
+
             data = raw ? JSON.parse(raw) : {};
+
         } catch {
+
             throw new Error(
-                `Server returned invalid JSON (HTTP ${response.status}).`
+                "Invalid server response (HTTP " +
+                response.status + ")."
             );
+
         }
 
         if (!response.ok) {
 
-            const detail =
+            throw new Error(
                 data.detail ||
                 data.error ||
-                data.message;
-
-            throw new Error(
-                typeof detail === 'string'
-                    ? detail
-                    : `Request failed (HTTP ${response.status}).`
+                data.message ||
+                "Request failed."
             );
+
         }
 
         return data;
     }
 
-    function getResultText(data) {
 
-        const result =
-            data.result ??
-            data.output ??
-            data.message ??
-            data.response;
-
-        if (result == null) {
-            return 'The bot finished, but no result was returned.';
-        }
-
-        return typeof result === 'string'
-            ? result
-            : JSON.stringify(result, null, 2);
-    }
+    // =================================
+    // SUBMIT
+    // =================================
 
     async function submitLink(link) {
 
-        /*
-         * IMPORTANT:
-         * This sends the exact input string.
-         * No URL validation.
-         * No URL parsing.
-         * No URL modification.
-         */
+        const response = await fetch(
+            "/api/submit",
+            {
+                method: "POST",
 
-        const response = await fetch('/api/submit', {
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
 
-            method: 'POST',
+                body: JSON.stringify({
+                    url: link
+                })
+            }
+        );
 
-            headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json'
-            },
-
-            body: JSON.stringify({
-                url: link
-            })
-
-        });
-
-        return await readJSON(response);
+        return readJSON(response);
     }
+
+
+    // =================================
+    // POLLING
+    // =================================
 
     async function waitForJob(jobId) {
 
-        const deadline = Date.now() + 180000;
-
-        setStatus(
-            'Your link was sent successfully.\nWaiting for Telegram bot...'
-        );
+        const deadline = Date.now() + 210000;
 
         while (Date.now() < deadline) {
 
             await sleep(1500);
 
             const response = await fetch(
-                '/api/job/' + encodeURIComponent(jobId),
+                "/api/job/" + encodeURIComponent(jobId),
                 {
-                    method: 'GET',
+                    method: "GET",
+
                     headers: {
-                        'Accept': 'application/json'
+                        "Accept": "application/json"
                     },
-                    cache: 'no-store'
+
+                    cache: "no-store"
                 }
             );
 
             const data = await readJSON(response);
 
-            const state = String(
-                data.status || ''
+            const status = String(
+                data.status || ""
             ).toLowerCase();
 
-            if (
-                [
-                    'done',
-                    'completed',
-                    'complete',
-                    'success',
-                    'succeeded'
-                ].includes(state)
-            ) {
+
+            // SUCCESS
+
+            if (status === "done") {
 
                 setStatus(
-                    getResultText(data),
-                    'success'
+                    data.result || "Bypass completed.",
+                    "success"
                 );
+
+                if (data.resume_url) {
+
+                    showResume(data.resume_url);
+
+                } else {
+
+                    hideResume();
+
+                    setStatus(
+                        (data.result || "Bypass completed.") +
+                        "\n\nNo destination URL was detected.",
+                        "success"
+                    );
+
+                }
 
                 return;
             }
 
-            if (
-                [
-                    'error',
-                    'failed',
-                    'cancelled',
-                    'canceled'
-                ].includes(state)
-            ) {
 
-                throw new Error(getResultText(data));
+            // ERROR
+
+            if (status === "error") {
+
+                throw new Error(
+                    data.result || "Bot request failed."
+                );
+
             }
 
-            setStatus(
-                'Telegram bot is processing your link...\n\nStatus: ' +
-                (state || 'Waiting')
-            );
+
+            // WAITING
+
+            if (status === "queued") {
+
+                setStatus(
+                    "Your request is queued. Please wait..."
+                );
+
+            } else {
+
+                setStatus(
+                    "⏳ Bypass started, please hold on...\n\n" +
+                    "Waiting for Bot response..."
+                );
+
+            }
+
         }
 
         throw new Error(
-            'Request timed out. The bot did not respond within 3 minutes.'
+            "Request timed out. Please try again."
         );
     }
 
-    form.addEventListener('submit', async event => {
 
-        event.preventDefault();
+    // =================================
+    // FORM SUBMIT
+    // =================================
 
-        if (isRunning) return;
+    form.addEventListener(
+        "submit",
+        async event => {
 
-        // Only check whether the textbox is empty.
-        // There is NO URL FORMAT VALIDATION.
+            event.preventDefault();
 
-        const link = input.value.trim();
+            if (isRunning) return;
 
-        if (!link) {
-            setStatus(
-                'Please paste your link first.',
-                'error'
-            );
-            input.focus();
-            return;
-        }
+            const link = input.value.trim();
 
-        isRunning = true;
-        setLoading(true);
-
-        statusBox.hidden = true;
-
-        setStatus('Sending your link to the Telegram bot...');
-
-        try {
-
-            // Send the original input to the backend.
-            const job = await submitLink(link);
-
-            // Support immediate-result API responses.
-            if (
-                job.result !== undefined ||
-                job.output !== undefined ||
-                job.response !== undefined ||
-                job.message !== undefined
-            ) {
+            if (!link) {
 
                 setStatus(
-                    getResultText(job),
-                    'success'
+                    "Please paste your link first.",
+                    "error"
                 );
+
+                input.focus();
 
                 return;
             }
 
-            // Support queued jobs.
-            const jobId = job.id ?? job.job_id;
+            isRunning = true;
 
-            if (!jobId) {
+            setLoading(true);
 
-                throw new Error(
-                    'Backend did not return a job ID. ' +
-                    'Check the /api/submit response.'
-                );
-            }
-
-            await waitForJob(jobId);
-
-        } catch (error) {
-
-            console.error('Link Bypasser error:', error);
+            hideResume();
 
             setStatus(
-                error.message || 'Something went wrong.',
-                'error'
+                "Sending your link to Bot..."
             );
 
-        } finally {
+            try {
 
-            isRunning = false;
-            setLoading(false);
+                const job = await submitLink(link);
+
+                const jobId = job.id || job.job_id;
+
+                if (!jobId) {
+
+                    throw new Error(
+                        "Backend did not return a job ID."
+                    );
+
+                }
+
+                await waitForJob(jobId);
+
+            } catch (error) {
+
+                console.error(
+                    "Bypass error:",
+                    error
+                );
+
+                hideResume();
+
+                setStatus(
+                    error.message || "Something went wrong.",
+                    "error"
+                );
+
+            } finally {
+
+                isRunning = false;
+
+                setLoading(false);
+
+            }
 
         }
-
-    });
+    );
 
 })();
 </script>
 
 </body>
-  </html>
+</html>
