@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drop the link</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&family=Hanken+Grotesk:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#09060f;--bruise:#3b1d5a;--blood:#d01b45;--bone:#ece6f0;--ash:#8d8399}
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;background:var(--ink);color:var(--bone);font:400 16px/1.6 "Hanken Grotesk",system-ui,sans-serif;display:grid;place-items:center;padding:24px;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(90px);z-index:-3;animation:drift 18s ease-in-out infinite alternate}
+.o1{width:46vmax;height:46vmax;background:var(--bruise);opacity:.6;top:-15vmax;left:-12vmax}
+.o2{width:36vmax;height:36vmax;background:var(--blood);opacity:.25;bottom:-14vmax;right:-10vmax;animation-delay:-9s}
+@keyframes drift{to{transform:translate(8vmax,6vmax) scale(1.15)}}
+.grain{position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.13;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.glow{position:fixed;left:0;top:0;width:440px;height:440px;border-radius:50%;z-index:-2;pointer-events:none;background:radial-gradient(#d01b4530,transparent 65%);transform:translate(calc(var(--x,50vw) - 50%),calc(var(--y,40vh) - 50%))}
+main{width:min(560px,100%)}
+h1{position:relative;font:800 clamp(2.6rem,11vw,4.8rem)/.95 Unbounded,sans-serif;letter-spacing:-.05em}
+h1::before,h1::after{content:attr(data-t);position:absolute;inset:0;mix-blend-mode:screen;pointer-events:none;clip-path:inset(0 0 100% 0)}
+h1::before{color:var(--blood);animation:g1 5s infinite steps(1)}
+h1::after{color:#5b7cff;animation:g2 5s infinite steps(1)}
+@keyframes g1{0%,100%{clip-path:inset(0 0 100% 0)}4%{transform:translate(-5px,1px);clip-path:inset(18% 0 52% 0)}7%{transform:translate(4px,0);clip-path:inset(62% 0 8% 0)}10%{clip-path:inset(0 0 100% 0)}}
+@keyframes g2{0%,100%{clip-path:inset(0 0 100% 0)}5%{transform:translate(5px,-1px);clip-path:inset(40% 0 35% 0)}8%{transform:translate(-4px,1px);clip-path:inset(8% 0 70% 0)}11%{clip-path:inset(0 0 100% 0)}}
+.sub{color:var(--ash);margin-top:16px;max-width:36ch}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+.card{margin-top:30px;padding:20px;border-radius:20px;border:1px solid transparent;background:linear-gradient(#0e0918,#0e0918) padding-box,conic-gradient(from var(--a),#ffffff12,var(--blood),#ffffff12 40%,#7c3aed,#ffffff12) border-box;animation:spin 8s linear infinite}
+@keyframes spin{to{--a:360deg}}
+form{display:flex;flex-direction:column;gap:12px}
+input{width:100%;padding:15px 16px;border-radius:12px;border:1px solid #ffffff1f;background:#ffffff08;color:var(--bone);font:inherit;transition:border-color .2s,box-shadow .2s}
+input::placeholder{color:#6c627a}
+input:focus{outline:none;border-color:var(--blood);box-shadow:0 0 0 4px #d01b4526}
+button{position:relative;overflow:hidden;padding:15px;border:0;border-radius:12px;background:var(--blood);color:#fff;font:600 1rem "Hanken Grotesk",sans-serif;cursor:pointer;transition:transform .15s,filter .2s}
+button::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffff40 50%,transparent 70%);transform:translateX(-100%)}
+button:hover:not(:disabled)::after{transform:translateX(100%);transition:transform .7s}
+button:hover:not(:disabled){filter:brightness(1.12)}
+button:active:not(:disabled){transform:scale(.98)}
+button:disabled{opacity:.55;cursor:progress}
+button:focus-visible,a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(min-width:520px){form{flex-direction:row}button{padding:0 28px}}
+.st{display:flex;align-items:center;gap:16px;margin-top:20px;color:var(--ash)}
+.wave{display:flex;align-items:center;gap:4px;height:34px}
+.wave i{width:4px;height:100%;border-radius:2px;background:linear-gradient(var(--blood),#7c3aed);animation:bar 1s ease-in-out infinite}
+@keyframes bar{0%,100%{transform:scaleY(.15)}50%{transform:scaleY(1)}}
+.res{margin-top:20px;animation:in .6s ease-out}
+.res .box{border-left:2px solid var(--blood);padding:4px 0 4px 16px;white-space:pre-wrap;word-break:break-word}
+.res.err .box{border-color:#ff6b81;color:#ffb3bf}
+.res a{color:#ff7d98;text-decoration-thickness:1px;text-underline-offset:3px}
+.res .cp{margin-top:14px;padding:9px 16px;font-size:.9rem;background:#ffffff12;border:1px solid #ffffff22}
+@keyframes in{from{opacity:0;filter:blur(8px);transform:translateY(10px)}}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="grain"></div><div class="glow"></div>
+<main>
+  <h1 data-t="Drop the link">Drop the link</h1>
+  <p class="sub">Paste a link, we pass it to the bot and bring the answer back here.</p>
+
+  <div class="card">
+    <form id="f">
+      <input id="u" type="url" inputmode="url" placeholder="https://" autocomplete="off" required aria-label="Link">
+      <button id="b">Get result</button>
+    </form>
+
+    <div class="st" id="st" hidden role="status" aria-live="polite">
+      <div class="wave" id="w"></div><span id="msg"></span>
+    </div>
+
+    <div class="res" id="res" hidden>
+      <div class="box" id="out"></div>
+      <button class="cp" id="cp" type="button">Copy result</button>
+    </div>
+  </div>
+</main>
+
+<script>
+const $=s=>document.querySelector(s);
+const u=$('#u'),b=$('#b'),st=$('#st'),msg=$('#msg'),res=$('#res'),out=$('#out'),cp=$('#cp');
+for(let i=0;i<11;i++){const e=document.createElement('i');e.style.animationDelay=(-i*.11)+'s';$('#w').append(e)}
+addEventListener('pointermove',e=>{const s=document.documentElement.style;s.setProperty('--x',e.clientX+'px');s.setProperty('--y',e.clientY+'px')});
+
+const steps=['Sending your link','Waiting for the bot to answer','Reading the reply'];
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const linkify=s=>esc(s).replace(/https?:\/\/[^\s<]+/g,m=>`<a href="${m}" target="_blank" rel="noopener">${m}</a>`);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+let tick,raw='';
+
+function finish(text,bad){
+  clearInterval(tick);
+  raw=text;st.hidden=true;b.disabled=false;b.textContent='Get result';
+  out.innerHTML=linkify(text);res.classList.toggle('err',bad);cp.hidden=bad;
+  res.hidden=false;res.style.animation='none';res.offsetWidth;res.style.animation='';
+}
+
+$('#f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const url=u.value.trim();if(!url)return;
+  b.disabled=true;b.textContent='Working';res.hidden=true;st.hidden=false;
+  let i=0;msg.textContent=steps[0];
+  tick=setInterval(()=>{msg.textContent=steps[Math.min(++i,steps.length-1)]},5000);
+  try{
+    const r=await fetch('/api/submit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
+    const d=await r.json();
+    if(!r.ok)throw new Error(d.detail||'Request failed');
+    while(true){
+      await sleep(1500);
+      const j=await(await fetch('/api/job/'+d.id)).json();
+      if(j.status==='done'){finish(j.result,false);break}
+      if(j.status==='error'){finish(j.result,true);break}
+    }
+  }catch(err){finish(err.message,true)}
+});
+
+cp.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(raw);cp.textContent='Copied';setTimeout(()=>cp.textContent='Copy result',1500)}catch{}
+});
+</script>
+</body>
+</html>
