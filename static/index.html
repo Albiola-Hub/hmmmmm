@@ -1,445 +1,814 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#08080b">
-  <meta name="description" content="Paste a link and get your result.">
-  <title>Link Bypasser</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #08080b;
-      --panel: rgba(17, 15, 21, .88);
-      --panel-2: #100e14;
-      --text: #f2edf3;
-      --muted: #958b9b;
-      --line: rgba(255,255,255,.09);
-      --red: #d51d4b;
-      --red-bright: #f02b5b;
-      --purple: #7745a5;
-      --error: #ff8299;
-      --success: #b9e9cb;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08080b">
+<meta name="description" content="Midnight Tools - Link Bypasser">
+<title>Link Bypasser | Midnight Tools</title>
 
-    * { box-sizing: border-box; }
-    html { min-height: 100%; background: var(--bg); }
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #08080b;
+    --panel: #100d14;
+    --text: #f2edf3;
+    --muted: #958b9b;
+    --red: #d51d4b;
+    --purple: #7745a5;
+    --error: #ff8299;
+    --success: #b9e9cb;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    min-height: 100%;
+    background: var(--bg);
+}
+
+body {
+    min-height: 100svh;
+    display: grid;
+    place-items: center;
+    padding: 28px 18px;
+    overflow-x: hidden;
+    color: var(--text);
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+    background:
+        radial-gradient(ellipse at 15% 8%, rgba(82,35,105,.25), transparent 38%),
+        radial-gradient(ellipse at 90% 88%, rgba(153,17,54,.18), transparent 38%),
+        linear-gradient(145deg, #09080d, #08080b 55%, #10080e);
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: .12;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.ambient {
+    position: fixed;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    filter: blur(100px);
+    opacity: .13;
+    pointer-events: none;
+    animation: drift 16s ease-in-out infinite alternate;
+}
+
+.ambient.a {
+    top: -190px;
+    left: -120px;
+    background: #8742b4;
+}
+
+.ambient.b {
+    right: -160px;
+    bottom: -190px;
+    background: #e11a4c;
+    animation-delay: -7s;
+}
+
+@keyframes drift {
+    to {
+        transform: translate(38px,30px) scale(1.12);
+    }
+}
+
+main {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 540px);
+    animation: rise .7s ease both;
+}
+
+@keyframes rise {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* BRAND */
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 42px;
+    color: #c8bdcc;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .24em;
+    text-transform: uppercase;
+}
+
+.brand-mark {
+    width: 55px;
+    height: 55px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(238,35,83,.45);
+    border-radius: 17px;
+    background: linear-gradient(145deg,rgba(213,29,75,.19),rgba(119,69,165,.12));
+    box-shadow: 0 0 24px rgba(213,29,75,.16);
+}
+
+.brand-mark svg {
+    width: 25px;
+    height: 25px;
+}
+
+/* HEADING */
+
+.eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    color: #cf6b89;
+    font-size: .75rem;
+    font-weight: 800;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+}
+
+.eyebrow::before {
+    content: "";
+    width: 35px;
+    height: 1px;
+    background: var(--red);
+    box-shadow: 0 0 12px var(--red);
+}
+
+h1 {
+    margin: 0;
+    font-size: clamp(2.8rem, 12vw, 4.5rem);
+    font-weight: 900;
+    line-height: .98;
+    letter-spacing: -.075em;
+}
+
+h1 span {
+    color: transparent;
+    background: linear-gradient(100deg,#f1eaf3,#d0b8dc 48%,#d83a65);
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.subtitle {
+    max-width: 38ch;
+    margin: 22px 0 35px;
+    color: var(--muted);
+    font-size: 1.05rem;
+    line-height: 1.8;
+}
+
+/* CARD */
+
+.card {
+    position: relative;
+    padding: clamp(20px,5vw,27px);
+    border: 1px solid transparent;
+    border-radius: 24px;
+
+    background:
+        linear-gradient(155deg,rgba(19,16,24,.97),rgba(11,10,15,.96)) padding-box,
+        linear-gradient(130deg,rgba(125,72,164,.75),rgba(255,255,255,.08) 42%,rgba(213,29,75,.7)) border-box;
+
+    box-shadow:
+        0 24px 80px rgba(0,0,0,.45),
+        0 0 44px rgba(77,35,100,.10);
+}
+
+.field-label {
+    display: block;
+    margin: 0 0 14px 2px;
+    color: #c6bacb;
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+.input-wrap {
+    position: relative;
+}
+
+.input-icon {
+    position: absolute;
+    top: 50%;
+    left: 17px;
+    width: 22px;
+    height: 22px;
+    color: #95899e;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+input {
+    width: 100%;
+    min-height: 68px;
+    padding: 17px 17px 17px 55px;
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 17px;
+    outline: none;
+    background: rgba(4,4,7,.8);
+    color: var(--text);
+    font: inherit;
+    font-size: .96rem;
+    transition: .25s;
+}
+
+input::placeholder {
+    color: #716878;
+}
+
+input:focus {
+    border-color: rgba(220,43,91,.78);
+    box-shadow: 0 0 0 4px rgba(213,29,75,.12);
+}
+
+/* BUTTON */
+
+button {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: 68px;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    margin-top: 17px;
+    overflow: hidden;
+
+    border: 1px solid rgba(220,43,91,.55);
+    border-radius: 17px;
+
+    background: linear-gradient(110deg,#17141b,#09090c 55%,#21101a);
+
+    color: #f7f0f5;
+    font: inherit;
+    font-size: 1.02rem;
+    font-weight: 800;
+    cursor: pointer;
+
+    box-shadow: 0 9px 25px rgba(0,0,0,.25);
+    transition: .2s;
+}
+
+button:hover:not(:disabled) {
+    border-color: #e53d70;
+    box-shadow: 0 9px 35px rgba(213,29,75,.2);
+    transform: translateY(-2px);
+}
+
+button:active:not(:disabled) {
+    transform: scale(.98);
+}
+
+button:disabled {
+    cursor: progress;
+    opacity: .65;
+}
+
+button svg {
+    width: 19px;
+    height: 19px;
+}
+
+.spinner {
+    display: none;
+    width: 19px;
+    height: 19px;
+    border: 2px solid rgba(255,255,255,.25);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+}
+
+button.loading .spinner {
+    display: block;
+}
+
+button.loading .arrow {
+    display: none;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* HINT */
+
+.hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 22px 2px 0;
+    color: #817587;
+    font-size: .8rem;
+    line-height: 1.8;
+}
+
+.hint svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    margin-top: 4px;
+    color: #a34c70;
+}
+
+/* RESPONSE */
+
+.status {
+    margin-top: 21px;
+    padding: 17px;
+    border-left: 3px solid #a84a70;
+    border-radius: 0 12px 12px 0;
+    background: rgba(255,255,255,.045);
+    color: #d9cfdd;
+    font-size: .91rem;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    animation: fadeIn .35s ease;
+}
+
+.status.error {
+    border-color: var(--error);
+    color: #ffc0cd;
+}
+
+.status.success {
+    border-color: #73b990;
+    color: var(--success);
+}
+
+[hidden] {
+    display: none !important;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* FOOTER */
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 25px 4px 0;
+    color: #625969;
+    font-size: .68rem;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+}
+
+.pulse {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: 7px;
+    border-radius: 50%;
+    background: #a43d70;
+    box-shadow: 0 0 10px #b02e60;
+}
+
+@media(max-width:390px) {
     body {
-      min-height: 100svh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 28px 18px calc(28px + env(safe-area-inset-bottom));
-      overflow-x: hidden;
-      color: var(--text);
-      background:
-        radial-gradient(ellipse at 15% 8%, rgba(82, 35, 105, .25), transparent 38%),
-        radial-gradient(ellipse at 90% 88%, rgba(153, 17, 54, .18), transparent 38%),
-        linear-gradient(145deg, #09080d 0%, #08080b 55%, #10080e 100%);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        padding-inline: 14px;
     }
-
-    body::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: .14;
-      z-index: 0;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
-    }
-
-    .ambient {
-      position: fixed;
-      width: 340px;
-      height: 340px;
-      border-radius: 50%;
-      filter: blur(100px);
-      opacity: .13;
-      pointer-events: none;
-      z-index: 0;
-      animation: drift 16s ease-in-out infinite alternate;
-    }
-    .ambient.a { top: -190px; left: -120px; background: #8742b4; }
-    .ambient.b { right: -160px; bottom: -190px; background: #e11a4c; animation-delay: -7s; }
-    @keyframes drift { to { transform: translate(38px, 30px) scale(1.12); } }
-
-    main {
-      position: relative;
-      z-index: 1;
-      width: min(100%, 540px);
-      animation: rise .7s cubic-bezier(.2,.8,.2,1) both;
-    }
-    @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
     .brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-bottom: 34px;
-      color: #c8bdcc;
-      font-size: .72rem;
-      font-weight: 750;
-      letter-spacing: .23em;
-      text-transform: uppercase;
+        margin-bottom: 32px;
     }
-    .brand-mark {
-      display: grid;
-      width: 34px;
-      height: 34px;
-      place-items: center;
-      border: 1px solid rgba(238, 35, 83, .45);
-      border-radius: 11px;
-      background: linear-gradient(145deg, rgba(213,29,75,.19), rgba(119,69,165,.12));
-      box-shadow: 0 0 24px rgba(213,29,75,.12), inset 0 0 16px rgba(255,255,255,.025);
-    }
-    .brand-mark svg { width: 17px; height: 17px; }
 
-    .eyebrow {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      margin-bottom: 15px;
-      color: #cf6b89;
-      font-size: .68rem;
-      font-weight: 750;
-      letter-spacing: .2em;
-      text-transform: uppercase;
-    }
-    .eyebrow::before { content: ""; width: 25px; height: 1px; background: var(--red); box-shadow: 0 0 12px var(--red); }
-
-    h1 {
-      margin: 0;
-      max-width: 10ch;
-      font-size: clamp(2.75rem, 12vw, 5.25rem);
-      font-weight: 850;
-      line-height: .94;
-      letter-spacing: -.075em;
-      text-wrap: balance;
-    }
-    h1 span {
-      color: transparent;
-      background: linear-gradient(100deg, #f1eaf3 5%, #d0b8dc 48%, #d83a65 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-    }
     .subtitle {
-      max-width: 37ch;
-      margin: 19px 0 31px;
-      color: var(--muted);
-      font-size: clamp(.96rem, 3.8vw, 1.08rem);
-      line-height: 1.7;
+        margin-bottom: 26px;
     }
 
     .card {
-      position: relative;
-      padding: clamp(17px, 4.5vw, 25px);
-      border: 1px solid transparent;
-      border-radius: 22px;
-      background:
-        linear-gradient(155deg, rgba(19,16,24,.97), rgba(11,10,15,.96)) padding-box,
-        linear-gradient(130deg, rgba(125,72,164,.75), rgba(255,255,255,.08) 42%, rgba(213,29,75,.7)) border-box;
-      box-shadow: 0 24px 80px rgba(0,0,0,.45), 0 0 44px rgba(77,35,100,.10), inset 0 1px 0 rgba(255,255,255,.035);
-      backdrop-filter: blur(18px);
-    }
-    .field-label {
-      display: block;
-      margin: 0 0 10px 2px;
-      color: #b9aebe;
-      font-size: .78rem;
-      font-weight: 650;
-      letter-spacing: .035em;
-    }
-    .input-wrap { position: relative; }
-    .input-icon {
-      position: absolute;
-      top: 50%;
-      left: 16px;
-      width: 19px;
-      height: 19px;
-      color: #8f8297;
-      transform: translateY(-50%);
-      pointer-events: none;
-    }
-    input {
-      width: 100%;
-      min-height: 58px;
-      padding: 15px 16px 15px 47px;
-      border: 1px solid rgba(255,255,255,.105);
-      border-radius: 14px;
-      outline: none;
-      background: rgba(4,4,7,.62);
-      color: var(--text);
-      font: inherit;
-      font-size: .96rem;
-      transition: border-color .2s, box-shadow .2s, background .2s;
-    }
-    input::placeholder { color: #716878; }
-    input:focus {
-      border-color: rgba(220,43,91,.78);
-      background: rgba(8,6,11,.9);
-      box-shadow: 0 0 0 4px rgba(213,29,75,.12), 0 0 24px rgba(213,29,75,.08);
+        border-radius: 19px;
     }
 
-    button {
-      position: relative;
-      display: flex;
-      width: 100%;
-      min-height: 59px;
-      align-items: center;
-      justify-content: center;
-      gap: 11px;
-      margin-top: 13px;
-      overflow: hidden;
-      border: 1px solid rgba(255,255,255,.13);
-      border-radius: 14px;
-      background: linear-gradient(110deg, #17141b, #09090c 55%, #21101a);
-      color: #f7f0f5;
-      font: inherit;
-      font-size: .98rem;
-      font-weight: 760;
-      letter-spacing: .015em;
-      cursor: pointer;
-      box-shadow: 0 9px 25px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.06);
-      transition: border-color .2s, transform .16s, box-shadow .2s, opacity .2s;
+    input, button {
+        min-height: 58px;
     }
-    button::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(105deg, transparent 20%, rgba(210,38,83,.16), transparent 75%);
-      transform: translateX(-100%);
-      transition: transform .7s ease;
-    }
-    button:hover:not(:disabled) { border-color: rgba(221,48,96,.65); box-shadow: 0 9px 30px rgba(125,19,56,.2), inset 0 1px 0 rgba(255,255,255,.08); }
-    button:hover:not(:disabled)::before { transform: translateX(100%); }
-    button:active:not(:disabled) { transform: scale(.99); }
-    button:disabled { cursor: progress; opacity: .7; }
-    button span, button svg { position: relative; z-index: 1; }
-    button svg { width: 17px; height: 17px; }
-    .spinner { display: none; width: 17px; height: 17px; border: 2px solid rgba(255,255,255,.25); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
-    button.loading .spinner { display: block; }
-    button.loading .arrow { display: none; }
-    @keyframes spin { to { transform: rotate(360deg); } }
+}
 
-    .hint {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 14px 2px 0;
-      color: #776d7e;
-      font-size: .76rem;
-      line-height: 1.5;
+@media(prefers-reduced-motion:reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
     }
-    .hint svg { flex: 0 0 auto; width: 14px; height: 14px; color: #a34c70; }
-    .status {
-      margin-top: 17px;
-      padding: 12px 14px;
-      border-left: 2px solid #a84a70;
-      border-radius: 0 10px 10px 0;
-      background: rgba(255,255,255,.035);
-      color: #c7bdca;
-      font-size: .88rem;
-      line-height: 1.55;
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-    }
-    .status.error { border-color: var(--error); color: #ffc0cd; }
-    .status.success { border-color: #73b990; color: var(--success); }
-    [hidden] { display: none !important; }
-
-    footer {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin: 22px 4px 0;
-      color: #5f5666;
-      font-size: .68rem;
-      letter-spacing: .07em;
-      text-transform: uppercase;
-    }
-    footer .pulse { display: inline-block; width: 6px; height: 6px; margin: 0 6px 1px 0; border-radius: 50%; background: #8c3b62; box-shadow: 0 0 9px #b02e60; }
-
-    @media (max-width: 390px) {
-      body { padding-inline: 14px; }
-      .brand { margin-bottom: 28px; }
-      .subtitle { margin-bottom: 25px; }
-      .card { border-radius: 18px; }
-      input, button { min-height: 55px; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
-    }
-  </style>
+}
+</style>
 </head>
-<body>
-  <div class="ambient a" aria-hidden="true"></div>
-  <div class="ambient b" aria-hidden="true"></div>
 
-  <main>
+<body>
+
+<div class="ambient a"></div>
+<div class="ambient b"></div>
+
+<main>
+
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l4-4a4 4 0 0 1 5.7 0"/>
-          <path d="m14 10.5 1.5-1.5a4 4 0 0 1 5.7 5.7l-4 4a4 4 0 0 1-5.7 0"/>
-          <path d="m9 15 6-6"/>
-        </svg>
-      </span>
-      <span>Midnight tools</span>
+        <span class="brand-mark">
+            <svg viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="1.8"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l4-4a4 4 0 0 1 5.7 0"/>
+                <path d="m14 10.5 1.5-1.5a4 4 0 0 1 5.7 5.7l-4 4a4 4 0 0 1-5.7 0"/>
+                <path d="m9 15 6-6"/>
+            </svg>
+        </span>
+
+        <span>MIDNIGHT TOOLS</span>
     </div>
 
-    <div class="eyebrow">One link. One step.</div>
-    <h1>Link <span>Bypasser</span></h1>
-    <p class="subtitle">Enter your link to continue. We’ll send it to the bot and show its response right here.</p>
+    <div class="eyebrow">
+        One link. One step.
+    </div>
 
-    <section class="card" aria-label="Submit a link">
-      <form id="linkForm" novalidate>
-        <label class="field-label" for="linkInput">Enter your link to continue</label>
-        <div class="input-wrap">
-          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l4-4a4 4 0 0 1 5.7 0"/>
-            <path d="m14 10.5 1.5-1.5a4 4 0 0 1 5.7 5.7l-4 4a4 4 0 0 1-5.7 0"/>
-            <path d="m9 15 6-6"/>
-          </svg>
-          <input id="linkInput" name="url" type="text" inputmode="url" autocomplete="url" autocapitalize="off" spellcheck="false" placeholder="https://your-link.com/..." aria-describedby="linkHint" required>
+    <h1>
+        Link <span>Bypasser</span>
+    </h1>
+
+    <p class="subtitle">
+        Enter your link to continue. We'll send it to the bot
+        and show its response right here.
+    </p>
+
+    <section class="card">
+
+        <form id="linkForm" novalidate>
+
+            <label class="field-label" for="linkInput">
+                Enter your link to continue
+            </label>
+
+            <div class="input-wrap">
+
+                <svg class="input-icon"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M10 13.5 8.5 15a4 4 0 0 1-5.7-5.7l4-4a4 4 0 0 1 5.7 0"/>
+                    <path d="m14 10.5 1.5-1.5a4 4 0 0 1 5.7 5.7l-4 4a4 4 0 0 1-5.7 0"/>
+                    <path d="m9 15 6-6"/>
+                </svg>
+
+                <!-- TEXT INPUT: NO URL TYPE VALIDATION -->
+                <input
+                    id="linkInput"
+                    name="url"
+                    type="text"
+                    inputmode="url"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    placeholder="Paste your link here..."
+                    aria-describedby="linkHint"
+                >
+
+            </div>
+
+            <button id="submitButton" type="submit">
+
+                <span id="buttonText">Continue</span>
+
+                <svg class="arrow"
+                     viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+                    <path d="M5 12h14M13 6l6 6-6 6"/>
+                </svg>
+
+                <span class="spinner"></span>
+
+            </button>
+
+        </form>
+
+        <p class="hint" id="linkHint">
+            <svg viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+                <path d="M12 3 4.8 6v5.2c0 4.6 3.1 8.1 7.2 9.8 4.1-1.7 7.2-5.2 7.2-9.8V6L12 3Z"/>
+                <path d="m9 12 2 2 4-4"/>
+            </svg>
+
+            Your complete link will be sent exactly as entered.
+            No URL format checking or automatic modification.
+        </p>
+
+        <div
+            id="status"
+            class="status"
+            role="status"
+            aria-live="polite"
+            hidden>
         </div>
-        <button id="submitButton" type="submit">
-          <span id="buttonText">Continue</span>
-          <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          <span class="spinner" aria-hidden="true"></span>
-        </button>
-      </form>
-      <p class="hint" id="linkHint">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.8 6v5.2c0 4.6 3.1 8.1 7.2 9.8 4.1-1.7 7.2-5.2 7.2-9.8V6L12 3Z"/><path d="m9 12 2 2 4-4"/></svg>
-        Use a complete http:// or https:// link. A missing https:// will be added automatically.
-      </p>
-      <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
     </section>
 
     <footer>
-      <span><i class="pulse"></i>Ready when you are</span>
-      <span>Stay in the shadows</span>
+        <span><i class="pulse"></i>Ready when you are</span>
+        <span>Stay in the shadows</span>
     </footer>
-  </main>
 
-  <script>
+</main>
+
+<script>
+(() => {
+
     const form = document.getElementById('linkForm');
     const input = document.getElementById('linkInput');
     const button = document.getElementById('submitButton');
     const buttonText = document.getElementById('buttonText');
     const statusBox = document.getElementById('status');
 
-    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+    const sleep = ms =>
+        new Promise(resolve => setTimeout(resolve, ms));
 
-    function setStatus(message, kind = '') {
-      statusBox.textContent = message;
-      statusBox.className = `status ${kind}`.trim();
-      statusBox.hidden = false;
+    let isRunning = false;
+
+    function setStatus(message, type = '') {
+        statusBox.textContent = String(message);
+        statusBox.className = ('status ' + type).trim();
+        statusBox.hidden = false;
     }
 
     function setLoading(loading) {
-      button.disabled = loading;
-      button.classList.toggle('loading', loading);
-      buttonText.textContent = loading ? 'Please wait...' : 'Continue';
+        button.disabled = loading;
+        button.classList.toggle('loading', loading);
+
+        buttonText.textContent = loading
+            ? 'Processing...'
+            : 'Continue';
     }
 
-    function normalizeUrl(value) {
-      let candidate = value.trim();
-      if (!candidate) throw new Error('Please enter a link first.');
-      if (!/^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(candidate)) {
-        candidate = `https://${candidate}`;
-      }
-      let parsed;
-      try { parsed = new URL(candidate); }
-      catch { throw new Error('That link does not look valid. Check it and try again.'); }
-      if (!['http:', 'https:'].includes(parsed.protocol)) {
-        throw new Error('Only http:// and https:// links are supported.');
-      }
-      if (!parsed.hostname || !parsed.hostname.includes('.')) {
-        throw new Error('Please enter a complete website address.');
-      }
-      return parsed.href;
-    }
+    async function readJSON(response) {
 
-    async function readJson(response) {
-      const raw = await response.text();
-      let data;
-      try { data = raw ? JSON.parse(raw) : {}; }
-      catch { throw new Error(response.ok ? 'The server returned an unexpected response.' : `Server error (${response.status}).`); }
-      if (!response.ok) {
-        const detail = data.detail || data.error || data.message;
-        throw new Error(typeof detail === 'string' ? detail : `Request failed (${response.status}).`);
-      }
-      return data;
+        const raw = await response.text();
+
+        let data;
+
+        try {
+            data = raw ? JSON.parse(raw) : {};
+        } catch {
+            throw new Error(
+                `Server returned invalid JSON (HTTP ${response.status}).`
+            );
+        }
+
+        if (!response.ok) {
+
+            const detail =
+                data.detail ||
+                data.error ||
+                data.message;
+
+            throw new Error(
+                typeof detail === 'string'
+                    ? detail
+                    : `Request failed (HTTP ${response.status}).`
+            );
+        }
+
+        return data;
     }
 
     function getResultText(data) {
-      const result = data.result ?? data.output ?? data.message ?? data.response;
-      if (result == null) return 'The bot finished, but no result was returned.';
-      return typeof result === 'string' ? result : JSON.stringify(result, null, 2);
+
+        const result =
+            data.result ??
+            data.output ??
+            data.message ??
+            data.response;
+
+        if (result == null) {
+            return 'The bot finished, but no result was returned.';
+        }
+
+        return typeof result === 'string'
+            ? result
+            : JSON.stringify(result, null, 2);
+    }
+
+    async function submitLink(link) {
+
+        /*
+         * IMPORTANT:
+         * This sends the exact input string.
+         * No URL validation.
+         * No URL parsing.
+         * No URL modification.
+         */
+
+        const response = await fetch('/api/submit', {
+
+            method: 'POST',
+
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json'
+            },
+
+            body: JSON.stringify({
+                url: link
+            })
+
+        });
+
+        return await readJSON(response);
+    }
+
+    async function waitForJob(jobId) {
+
+        const deadline = Date.now() + 180000;
+
+        setStatus(
+            'Your link was sent successfully.\nWaiting for Telegram bot...'
+        );
+
+        while (Date.now() < deadline) {
+
+            await sleep(1500);
+
+            const response = await fetch(
+                '/api/job/' + encodeURIComponent(jobId),
+                {
+                    method: 'GET',
+                    headers: {
+                        'Accept': 'application/json'
+                    },
+                    cache: 'no-store'
+                }
+            );
+
+            const data = await readJSON(response);
+
+            const state = String(
+                data.status || ''
+            ).toLowerCase();
+
+            if (
+                [
+                    'done',
+                    'completed',
+                    'complete',
+                    'success',
+                    'succeeded'
+                ].includes(state)
+            ) {
+
+                setStatus(
+                    getResultText(data),
+                    'success'
+                );
+
+                return;
+            }
+
+            if (
+                [
+                    'error',
+                    'failed',
+                    'cancelled',
+                    'canceled'
+                ].includes(state)
+            ) {
+
+                throw new Error(getResultText(data));
+            }
+
+            setStatus(
+                'Telegram bot is processing your link...\n\nStatus: ' +
+                (state || 'Waiting')
+            );
+        }
+
+        throw new Error(
+            'Request timed out. The bot did not respond within 3 minutes.'
+        );
     }
 
     form.addEventListener('submit', async event => {
-      event.preventDefault();
-      statusBox.hidden = true;
 
-      let url;
-      try { url = normalizeUrl(input.value); }
-      catch (error) {
-        setStatus(error.message, 'error');
-        input.focus();
-        return;
-      }
+        event.preventDefault();
 
-      setLoading(true);
-      setStatus('Sending your link to the bot...');
+        if (isRunning) return;
 
-      try {
-        const submitResponse = await fetch('/api/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-          body: JSON.stringify({ url })
-        });
-        const job = await readJson(submitResponse);
+        // Only check whether the textbox is empty.
+        // There is NO URL FORMAT VALIDATION.
 
-        // Support both queued jobs (id/job_id) and APIs that return the result immediately.
-        const jobId = job.id ?? job.job_id;
-        if (!jobId) {
-          if (job.result != null || job.output != null || job.message != null || job.response != null) {
-            setStatus(getResultText(job), 'success');
+        const link = input.value.trim();
+
+        if (!link) {
+            setStatus(
+                'Please paste your link first.',
+                'error'
+            );
+            input.focus();
             return;
-          }
-          throw new Error('The server did not return a job ID. Check the /api/submit response.');
         }
 
-        setStatus('Your link was sent. Waiting for the bot...');
-        const deadline = Date.now() + 180000;
+        isRunning = true;
+        setLoading(true);
 
-        while (Date.now() < deadline) {
-          await sleep(1500);
-          const pollResponse = await fetch(`/api/job/${encodeURIComponent(jobId)}`, {
-            headers: { 'Accept': 'application/json' },
-            cache: 'no-store'
-          });
-          const current = await readJson(pollResponse);
-          const state = String(current.status ?? '').toLowerCase();
+        statusBox.hidden = true;
 
-          if (['done', 'completed', 'complete', 'success', 'succeeded'].includes(state)) {
-            setStatus(getResultText(current), 'success');
-            return;
-          }
-          if (['error', 'failed', 'cancelled', 'canceled'].includes(state)) {
-            throw new Error(getResultText(current));
-          }
-          setStatus('Your link was sent. Waiting for the bot...');
+        setStatus('Sending your link to the Telegram bot...');
+
+        try {
+
+            // Send the original input to the backend.
+            const job = await submitLink(link);
+
+            // Support immediate-result API responses.
+            if (
+                job.result !== undefined ||
+                job.output !== undefined ||
+                job.response !== undefined ||
+                job.message !== undefined
+            ) {
+
+                setStatus(
+                    getResultText(job),
+                    'success'
+                );
+
+                return;
+            }
+
+            // Support queued jobs.
+            const jobId = job.id ?? job.job_id;
+
+            if (!jobId) {
+
+                throw new Error(
+                    'Backend did not return a job ID. ' +
+                    'Check the /api/submit response.'
+                );
+            }
+
+            await waitForJob(jobId);
+
+        } catch (error) {
+
+            console.error('Link Bypasser error:', error);
+
+            setStatus(
+                error.message || 'Something went wrong.',
+                'error'
+            );
+
+        } finally {
+
+            isRunning = false;
+            setLoading(false);
+
         }
-        throw new Error('The bot is taking too long to respond. Please try again.');
-      } catch (error) {
-        setStatus(error.message || 'Something went wrong. Please try again.', 'error');
-      } finally {
-        setLoading(false);
-      }
+
     });
-  </script>
+
+})();
+</script>
+
 </body>
-</html>
+  </html>
