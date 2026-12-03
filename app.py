@@ -15,7 +15,7 @@ from telethon.sessions import StringSession
 
 
 # ==============================
-# CONFIGURATION
+# CONFIG
 # ==============================
 
 API_ID = int(os.environ["TG_API_ID"])
@@ -24,14 +24,9 @@ SESSION = os.environ["TG_SESSION"]
 
 BOT = os.environ.get("TG_BOT", "getkey")
 
-SETTLE = float(os.environ.get("SETTLE_SECONDS", "6"))
-TIMEOUT = float(os.environ.get("TIMEOUT_SECONDS", "90"))
+TIMEOUT = float(os.environ.get("TIMEOUT_SECONDS", "180"))
+SETTLE = float(os.environ.get("SETTLE_SECONDS", "3"))
 COOLDOWN = float(os.environ.get("COOLDOWN_SECONDS", "5"))
-
-
-# ==============================
-# TELEGRAM CLIENT
-# ==============================
 
 client = TelegramClient(
     StringSession(SESSION),
@@ -47,26 +42,90 @@ queue = asyncio.Queue()
 state = {
     "active": False,
     "msgs": {},
-    "t": 0.0
+    "last_update": 0.0
 }
 
 
 # ==============================
-# TELEGRAM RESPONSE HANDLER
+# BOT EVENTS
 # ==============================
+
+async def capture_bot_message(ev):
+
+    if not state["active"]:
+        return
+
+    message = ev.message.message or ""
+
+    if not message:
+        return
+
+    state["msgs"][ev.message.id] = message
+    state["last_update"] = time.time()
+
 
 @client.on(events.NewMessage(from_users=BOT))
+async def new_bot_message(ev):
+    await capture_bot_message(ev)
+
+
 @client.on(events.MessageEdited(from_users=BOT))
-async def on_bot(ev):
-
-    if state["active"] and ev.message.message:
-
-        state["msgs"][ev.message.id] = ev.message.message
-        state["t"] = time.time()
+async def edited_bot_message(ev):
+    await capture_bot_message(ev)
 
 
 # ==============================
-# JOB WORKER
+# FINAL RESPONSE DETECTION
+# ==============================
+
+def get_bot_text():
+
+    return "\n\n".join(
+        state["msgs"][k]
+        for k in sorted(state["msgs"])
+    )
+
+
+def is_final_response(text):
+
+    # Success response shown in your screenshot.
+    success = re.search(
+        r"BYPASS\s+SUCCESSFUL|SUCCESSFULLY\s+BYPASSED",
+        text,
+        re.I
+    )
+
+    # Common failure responses.
+    failure = re.search(
+        r"BYPASS\s+FAILED|FAILED\s+TO\s+BYPASS|"
+        r"INVALID\s+LINK|LINK\s+EXPIRED|"
+        r"ERROR\s*:",
+        text,
+        re.I
+    )
+
+    return bool(success or failure)
+
+
+def extract_result_url(text):
+
+    # Prefer URL specifically after Result:
+    match = re.search(
+        r"\bResult\s*:\s*(https?://[^\s<>]+)",
+        text,
+        re.I
+    )
+
+    if not match:
+        return None
+
+    url = match.group(1).rstrip(".,;)]}")
+
+    return url
+
+
+# ==============================
+# WORKER
 # ==============================
 
 async def worker():
@@ -74,7 +133,6 @@ async def worker():
     while True:
 
         jid = await queue.get()
-
         job = jobs[jid]
 
         job["status"] = "working"
@@ -82,18 +140,19 @@ async def worker():
         state.update(
             active=True,
             msgs={},
-            t=0.0
+            last_update=0.0
         )
 
         try:
 
-            # Send the original input without URL modification.
+            # Send exact original input.
             await client.send_message(
                 BOT,
                 job["url"]
             )
 
             start = time.time()
+            final_seen = False
 
             while time.time() - start < TIMEOUT:
 
@@ -102,46 +161,74 @@ async def worker():
                 if not state["msgs"]:
                     continue
 
-                latest = state["msgs"][
-                    max(state["msgs"])
-                ]
+                text = get_bot_text()
 
-                loading = re.search(
-                    r"wait|processing|loading",
-                    latest,
-                    re.I
-                )
+                # Do not finish on temporary messages
+                # such as "Bypass started".
+                if is_final_response(text):
 
-                if (
-                    not loading
-                    and time.time() - state["t"] >= SETTLE
-                ):
-                    break
+                    if not final_seen:
+                        final_seen = True
 
-            if state["msgs"]:
+                    # Wait for final edits/additional messages.
+                    if (
+                        time.time() - state["last_update"]
+                        >= SETTLE
+                    ):
+                        break
 
-                result = "\n\n".join(
-                    state["msgs"][k]
-                    for k in sorted(state["msgs"])
-                )
+                else:
+                    final_seen = False
+
+            result = get_bot_text()
+
+            if not final_seen:
 
                 job.update(
-                    status="done",
-                    result=result
+                    status="error",
+                    result=(
+                        "The bot did not send a final response "
+                        "within the timeout.\n\n"
+                        + result
+                    )
                 )
+
+            elif is_final_response(result):
+
+                resume_url = extract_result_url(result)
+
+                if re.search(
+                    r"BYPASS\s+SUCCESSFUL|SUCCESSFULLY\s+BYPASSED",
+                    result,
+                    re.I
+                ):
+
+                    job.update(
+                        status="done",
+                        result=result,
+                        resume_url=resume_url
+                    )
+
+                else:
+
+                    job.update(
+                        status="error",
+                        result=result,
+                        resume_url=None
+                    )
 
             else:
 
                 job.update(
                     status="error",
-                    result="The bot did not reply in time. Try again."
+                    result=result or "No final response received."
                 )
 
         except Exception as e:
 
             job.update(
                 status="error",
-                result=f"Something broke: {e}"
+                result=f"Telegram error: {str(e)}"
             )
 
         finally:
@@ -152,7 +239,7 @@ async def worker():
 
 
 # ==============================
-# FASTAPI LIFESPAN
+# LIFESPAN
 # ==============================
 
 @asynccontextmanager
@@ -192,27 +279,19 @@ class Req(BaseModel):
 
 
 # ==============================
-# SUBMIT LINK
+# SUBMIT
 # ==============================
 
 @app.post("/api/submit")
 async def submit(r: Req, request: Request):
 
-    # Only reject empty input.
-    # NO URL FORMAT VALIDATION.
-    # NO http:// or https:// requirement.
-    # NO URL modification.
-
     url = r.url
 
     if not url.strip():
-
         raise HTTPException(
-            status_code=400,
-            detail="Please enter a link."
+            400,
+            "Please enter your link."
         )
-
-    # Rate limit
 
     ip = request.headers.get(
         "x-forwarded-for",
@@ -222,21 +301,19 @@ async def submit(r: Req, request: Request):
     now = time.time()
 
     if now - last_hit.get(ip, 0) < COOLDOWN:
-
         raise HTTPException(
-            status_code=429,
-            detail="Slow down. Try again in a few seconds."
+            429,
+            "Slow down. Try again in a few seconds."
         )
 
     last_hit[ip] = now
-
-    # Create job
 
     jid = uuid.uuid4().hex[:10]
 
     jobs[jid] = {
         "status": "queued",
         "result": "",
+        "resume_url": None,
         "url": url
     }
 
@@ -249,30 +326,30 @@ async def submit(r: Req, request: Request):
 
 
 # ==============================
-# CHECK JOB STATUS
+# JOB STATUS
 # ==============================
 
 @app.get("/api/job/{jid}")
 async def get_job(jid: str):
 
-    j = jobs.get(jid)
+    job = jobs.get(jid)
 
-    if not j:
-
+    if not job:
         raise HTTPException(
-            status_code=404,
-            detail="Job not found"
+            404,
+            "Job not found"
         )
 
     return {
         "id": jid,
-        "status": j["status"],
-        "result": j["result"]
+        "status": job["status"],
+        "result": job["result"],
+        "resume_url": job.get("resume_url")
     }
 
 
 # ==============================
-# STATIC WEBSITE
+# STATIC FILES
 # ==============================
 
 app.mount(
